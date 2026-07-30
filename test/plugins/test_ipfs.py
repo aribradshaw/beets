@@ -50,6 +50,19 @@ class IPFSPluginTest(PluginTestCase):
         finally:
             added_lib._close()
 
+    @patch("beetsplug.play.PlayPlugin", autospec=True)
+    @patch("beetsplug.ipfs.IPFSPlugin.get_remote_lib")
+    def test_ipfs_play(self, get_remote_lib, play_plugin):
+        remote_lib = Mock()
+        get_remote_lib.return_value = remote_lib
+        args = ["artist:test"]
+        self.config["play"]["relative_to"] = "/music"
+
+        IPFSPlugin().ipfs_play(self.lib, Mock(), args)
+
+        get_remote_lib.assert_called_once_with(self.lib)
+        assert self.config["play"]["relative_to"].get() is None
+
     def mk_test_album(self):
         items = [_common.item() for _ in range(3)]
         items[0].title = "foo bar"

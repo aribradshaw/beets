@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import optparse
 import os
 import shutil
 import subprocess
@@ -12,8 +13,6 @@ from beets import config, library, ui, util
 from beets.plugins import BeetsPlugin
 
 if TYPE_CHECKING:
-    import optparse
-
     from beets.library import Library
 
 
@@ -104,8 +103,9 @@ class IPFSPlugin(BeetsPlugin):
         jlib = self.get_remote_lib(lib)
         player = PlayPlugin()
         config["play"]["relative_to"] = None
-        player.album = True
-        player.play_music(jlib, player, args)
+        opts = optparse.Values()
+        opts.album = True
+        player._play_command(jlib, opts, args)
 
     def ipfs_add(self, album):
         try:
